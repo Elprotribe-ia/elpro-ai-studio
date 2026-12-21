@@ -62,8 +62,8 @@ export default {
       const password = String(body.password||"");
       if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
         return json({error:"Vérifie ton nom et ton adresse e-mail."},400);
-      if (password.length < 12 || password.length > 128)
-        return json({error:"Le mot de passe doit contenir entre 12 et 128 caractères."},400);
+      if (password.length < 8 || password.length > 128)
+        return json({error:"Le mot de passe doit contenir entre 8 et 128 caractères."},400);
       const existing = await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
       if (existing) return json({error:"Impossible de créer ce compte avec ces informations. Vérifie l'adresse e-mail."},409);
       const id = crypto.randomUUID();
