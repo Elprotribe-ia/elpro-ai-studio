@@ -46,7 +46,7 @@ export default {
     if (url.pathname.startsWith("/api/") && !env.DB) return json({error:"D1 database binding DB is missing"},503);
 
     if (url.pathname === "/api/health") {
-      return json({ok:true,app:env.APP_NAME||"ELPRO AI STUDIO",databaseConfigured:Boolean(env.DB),geminiSecretConfigured:Boolean(env.GEMINI_API_KEY),videoGeneration:"not_configured"});
+      return json({ok:true,app:env.APP_NAME||"ELPRO AI STUDIO",databaseConfigured:Boolean(env.DB),geminiSecretConfigured:Boolean(env.GEMINI_API_KEY),maishaPaySandbox:{publicKeyConfigured:Boolean(env.MAISHAPAY_SANDBOX_PUBLIC_KEY),secretKeyConfigured:Boolean(env.MAISHAPAY_SANDBOX_SECRET_KEY),publicKeyFormatValid:Boolean(env.MAISHAPAY_SANDBOX_PUBLIC_KEY&&env.MAISHAPAY_SANDBOX_PUBLIC_KEY.startsWith("MP-SBPK-")),secretKeyFormatValid:Boolean(env.MAISHAPAY_SANDBOX_SECRET_KEY&&env.MAISHAPAY_SANDBOX_SECRET_KEY.startsWith("MP-SBSK-"))},paymentMode:"sandbox_only",videoGeneration:"not_configured"});
     }
 
     if (url.pathname.startsWith("/api/auth/") && request.method !== "POST" && url.pathname !== "/api/auth/me") {
@@ -126,21 +126,18 @@ export default {
       };
       const item = catalog[String(body.product || "")];
       const walletID = String(body.walletID || "").replace(/[\\s-]/g,"");
-      const providers = ["MPESA","ORANGE","AIRTEL","AFRICEL","MTN"];
+      const providers = ["MPESA","ORANGE","AITEL","AIRTEL","AFRICEL","MTN"];
       const provider = String(body.provider || "").toUpperCase();
       if (!item) return json({error:"Offre inconnue."},400);
       if (!/^\\+?[0-9]{9,15}$/.test(walletID) || !providers.includes(provider))
         return json({error:"Numéro ou opérateur Mobile Money invalide."},400);
 
-      const mode = String(env.MAISHA_PAY_MODE || "sandbox").toLowerCase();
-      const live = mode === "live";
-      const publicKey = live ? env.MAISHAPAY_LIVE_PUBLIC_KEY : env.MAISHAPAY_SANDBOX_PUBLIC_KEY;
-      const secretKey = live ? env.MAISHAPAY_LIVE_SECRET_KEY : env.MAISHAPAY_SANDBOX_SECRET_KEY;
-      const expectedPublicPrefix = live ? "MP-LIVEPK-" : "MP-SBPK-";
-      const expectedSecretPrefix = live ? "MP-LIVESK-" : "MP-SBSK-";
-      if (!publicKey || !secretKey) return json({error:"Les clés MaishaPay de cet environnement ne sont pas configurées."},503);
-      if (!publicKey.startsWith(expectedPublicPrefix) || !secretKey.startsWith(expectedSecretPrefix))
-        return json({error:"Format des clés MaishaPay incohérent. Vérifie les clés dans le tableau de bord marchand avant tout paiement."},503);
+      // This deployment is deliberately locked to Sandbox. Live payments are not enabled.
+      const publicKey = env.MAISHAPAY_SANDBOX_PUBLIC_KEY;
+      const secretKey = env.MAISHAPAY_SANDBOX_SECRET_KEY;
+      if (!publicKey || !secretKey) return json({error:"Clés Sandbox MaishaPay manquantes dans les secrets Cloudflare."},503);
+      if (!publicKey.startsWith("MP-SBPK-") || !secretKey.startsWith("MP-SBSK-"))
+        return json({error:"Format des clés Sandbox incorrect : MaishaPay attend une clé publique MP-SBPK- et une clé secrète MP-SBSK-. Aucune demande n'a été envoyée."},503);
 
       const reference = "ELPRO-" + randomHex(12).toUpperCase();
       const paymentId = crypto.randomUUID();
@@ -154,7 +151,7 @@ export default {
           method:"POST",
           headers:{"content-type":"application/json","accept":"application/json"},
           body:JSON.stringify({
-            gatewayMode: live ? 1 : 0,
+            gatewayMode: 0,
             publicApiKey: publicKey,
             secretApiKey: secretKey,
             transactionReference: reference,
@@ -176,7 +173,8 @@ export default {
       const accepted = response.ok && String(data?.statusCode || "") === "202";
       if (!accepted) {
         await env.DB.prepare("UPDATE payments SET status='failed' WHERE id=? AND status='pending'").bind(paymentId).run();
-        return json({ok:false,reference,status:"failed",message:"MaishaPay n'a pas accepté la demande de paiement."},502);
+        const providerMessage = String(data?.statusDescription || data?.message || result?.message || "MaishaPay a refusé la demande.").slice(0,240);
+        return json({ok:false,reference,status:"failed",message:providerMessage},502);
       }
       // Deliberately do not activate subscriptions or grant credits here.
       return json({ok:true,reference,status:"pending",message:"Demande envoyée. Confirme-la sur ton téléphone. Les crédits seront attribués après vérification du paiement."},202);
