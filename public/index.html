@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b14">
-<meta name="description" content="ELPRO AI STUDIO — Imaginez. Créez. Donnez vie."><title>ELPRO AI STUDIO</title>
+<meta name="description" content="ELPRO AI STUDIO — Imaginez. Créez. Donnez vie."><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon.svg" type="image/svg+xml"><title>ELPRO AI STUDIO</title>
 <style>
 :root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#263247;--blue:#278bff;--gold:#d9b66d;--muted:#94a3b8}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#10284a 0,transparent 34%),var(--bg);color:#f8fafc;font:15px Inter,system-ui,Arial}
@@ -16,7 +16,7 @@ h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badg
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{padding:22px;border:1px solid var(--line);background:linear-gradient(145deg,#121c2d,#0d1422);border-radius:16px;min-height:150px}
 .card h3{margin:10px 0}.icon{font-size:24px}.section{margin:28px 0 14px}.status{font-size:12px;color:#f4d58d}
 .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}.auth-card{width:min(440px,100%);padding:30px;border:1px solid var(--line);border-radius:20px;background:#101827;box-shadow:0 25px 80px #0008}
-.auth-card h1{font-size:27px}.auth-card label{display:block;margin:16px 0 7px;color:#cbd5e1}.auth-card input{width:100%;padding:13px;border-radius:10px;border:1px solid #334155;background:#080f1d;color:white;font:inherit}
+.auth-card h1{font-size:27px}.install-row{display:flex;justify-content:flex-end;margin:0 0 16px}.install-button{background:linear-gradient(100deg,#278bff,#1763c5);color:#fff;border:1px solid #68adff;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer}.install-button:disabled{opacity:.55;cursor:default}.install-help{font-size:11px;color:var(--muted);text-align:right;margin:6px 0 0}.auth-card label{display:block;margin:16px 0 7px;color:#cbd5e1}.auth-card input{width:100%;padding:13px;border-radius:10px;border:1px solid #334155;background:#080f1d;color:white;font:inherit}
 .auth-card .button{width:100%;margin-top:20px}.auth-switch{text-align:center;margin-top:18px;color:var(--muted)}.text-button{background:none;border:0;color:#70b5ff;cursor:pointer;font:inherit}
 .error{color:#ff9c9c;min-height:20px;margin-top:12px}.small{font-size:12px;color:var(--muted);line-height:1.5}\n.paybox{margin:26px 0;padding:24px;border:1px solid #29415f;border-radius:16px;background:#0e1929}.paygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.plan{padding:18px;border:1px solid #33465f;border-radius:14px;background:#101e31}.plan strong{font-size:23px;color:#e8c77d}.plan p{min-height:38px}.payform{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}.payform label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:7px}.payform input,.payform select{width:100%;padding:12px;border-radius:9px;border:1px solid #334155;background:#080f1d;color:white;font:inherit}.payactions{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.notice{margin-top:12px;color:#f4d58d;font-size:13px}.history{margin-top:18px;width:100%;border-collapse:collapse}.history th,.history td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}.history th{color:#9db4d0}@media(max-width:800px){.paygrid,.payform{grid-template-columns:1fr}}
 .hidden{display:none!important}
@@ -25,7 +25,7 @@ h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badg
 <body>
 <section id="auth" class="auth-wrap">
  <div class="auth-card">
-  <div class="brand">ELPRO <span>AI</span> STUDIO</div><div class="tag">IMAGINEZ. CRÉEZ. DONNEZ VIE.</div>
+  <div class="install-row"><button id="installApp" class="install-button" type="button">⬇ INSTALLER L’APPLICATION</button></div><div class="brand">ELPRO <span>AI</span> STUDIO</div><div class="tag">IMAGINEZ. CRÉEZ. DONNEZ VIE.</div><p id="installHelp" class="install-help">Installe ELPRO AI STUDIO sur ton appareil.</p>
   <div id="loginPanel"><h1>Connexion</h1><p class="muted">Accédez à votre espace de création.</p>
    <form id="loginForm"><label for="loginEmail">Adresse e-mail</label><input id="loginEmail" type="email" autocomplete="email" required>
    <label for="loginPassword">Mot de passe</label><input id="loginPassword" type="password" autocomplete="current-password" required>
@@ -76,6 +76,25 @@ h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badg
  <article class="card" id="settings"><h3>État des services</h3><p class="muted" id="health">Vérification des services…</p></article></div></main></div>
 <script>
 const $=id=>document.getElementById(id);
+let deferredInstallPrompt=null;
+const installButton=$("installApp");
+const installHelp=$("installHelp");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;installButton.hidden=false;installHelp.textContent="Installation disponible sur cet appareil.";});
+installButton.addEventListener("click",async()=>{
+ if(deferredInstallPrompt){
+  deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice;
+  installHelp.textContent=choice.outcome==="accepted"?"Installation lancée.":"Installation annulée.";
+  deferredInstallPrompt=null;
+ }else if(window.matchMedia("(display-mode: standalone)").matches){
+  installHelp.textContent="ELPRO AI STUDIO est déjà installé.";
+ }else{
+  installHelp.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"Sur iPhone/iPad : ouvre Partager puis « Sur l’écran d’accueil ».":"Si le bouton ne lance rien, ouvre le menu du navigateur puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ». ";
+ }
+});
+window.addEventListener("appinstalled",()=>{installHelp.textContent="ELPRO AI STUDIO est installé.";installButton.hidden=true;});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{installHelp.textContent="Installation indisponible pour le moment."; }));}
+
 function showAuth(mode){$("auth").classList.remove("hidden");$("app").classList.add("hidden");$("loginPanel").classList.toggle("hidden",mode==="register");$("registerPanel").classList.toggle("hidden",mode!=="register");$("authError").textContent="";}
 function showApp(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("welcome").textContent="Bienvenue, "+user.name+" — "+user.email;loadPaymentHistory();}
 async function api(path,data,method="POST"){
