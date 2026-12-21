@@ -18,7 +18,7 @@ h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badg
 .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}.auth-card{width:min(440px,100%);padding:30px;border:1px solid var(--line);border-radius:20px;background:#101827;box-shadow:0 25px 80px #0008}
 .auth-card h1{font-size:27px}.auth-card label{display:block;margin:16px 0 7px;color:#cbd5e1}.auth-card input{width:100%;padding:13px;border-radius:10px;border:1px solid #334155;background:#080f1d;color:white;font:inherit}
 .auth-card .button{width:100%;margin-top:20px}.auth-switch{text-align:center;margin-top:18px;color:var(--muted)}.text-button{background:none;border:0;color:#70b5ff;cursor:pointer;font:inherit}
-.error{color:#ff9c9c;min-height:20px;margin-top:12px}.small{font-size:12px;color:var(--muted);line-height:1.5}
+.error{color:#ff9c9c;min-height:20px;margin-top:12px}.small{font-size:12px;color:var(--muted);line-height:1.5}\n.paybox{margin:26px 0;padding:24px;border:1px solid #29415f;border-radius:16px;background:#0e1929}.paygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.plan{padding:18px;border:1px solid #33465f;border-radius:14px;background:#101e31}.plan strong{font-size:23px;color:#e8c77d}.plan p{min-height:38px}.payform{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}.payform label{display:block;font-size:13px;color:#cbd5e1;margin-bottom:7px}.payform input,.payform select{width:100%;padding:12px;border-radius:9px;border:1px solid #334155;background:#080f1d;color:white;font:inherit}.payactions{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.notice{margin-top:12px;color:#f4d58d;font-size:13px}.history{margin-top:18px;width:100%;border-collapse:collapse}.history th,.history td{text-align:left;padding:10px;border-bottom:1px solid var(--line);font-size:13px}.history th{color:#9db4d0}@media(max-width:800px){.paygrid,.payform{grid-template-columns:1fr}}
 .hidden{display:none!important}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto}nav a{white-space:nowrap}main{padding:22px}.grid{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}}
 </style></head>
@@ -48,6 +48,24 @@ h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badg
  <nav><a class="active" href="/">Tableau de bord</a><a href="#create">Créer une vidéo</a><a href="#projects">Mes créations</a><a href="#library">Bibliothèque</a><a href="#characters">Personnages IA</a><a href="#voices">Voix IA</a><a href="#settings">Paramètres</a></nav></aside>
  <main><div class="top"><div><h1>Votre studio de création IA</h1><div class="muted" id="welcome"></div></div><div><span class="badge">OFFRE FREE</span> <button id="logout" class="text-button">Déconnexion</button></div></div>
  <section class="hero" id="create"><div><h2>Que souhaitez-vous créer aujourd'hui ?</h2><p class="muted">Préparez vos vidéos, publicités et contenus créatifs depuis un seul espace.</p><span class="status">Moteurs IA en cours de configuration</span></div><a class="button" href="#tools">Explorer les outils</a></section>
+ <section class="paybox" id="billing">
+  <h2>Abonnements et crédits</h2>
+  <p class="muted">Choisis une formule ou achète une génération vidéo. Paiement Mobile Money via MaishaPay.</p>
+  <div class="paygrid">
+   <article class="plan"><h3>Free</h3><strong>0 FCFA</strong><p class="muted">10 crédits de bienvenue.</p></article>
+   <article class="plan"><h3>Pro</h3><strong>5 000 FCFA</strong><p class="muted">Accès Pro — renouvellement manuel.</p><button class="button choose-plan" data-product="pro">Choisir Pro</button></article>
+   <article class="plan"><h3>Premium</h3><strong>12 000 FCFA</strong><p class="muted">Accès Premium — renouvellement manuel.</p><button class="button choose-plan" data-product="premium">Choisir Premium</button></article>
+  </div>
+  <article class="plan" style="margin-top:14px"><h3>Vidéo à l'unité</h3><strong>À partir de 500 FCFA</strong><p class="muted">Paiement ponctuel par génération vidéo.</p><button class="button choose-plan" data-product="video">Acheter une vidéo</button></article>
+  <form id="paymentForm" class="payform hidden">
+   <div><label for="payProduct">Produit</label><select id="payProduct"><option value="pro">Pro — 5 000 FCFA</option><option value="premium">Premium — 12 000 FCFA</option><option value="video">Vidéo — 500 FCFA</option></select></div>
+   <div><label for="payProvider">Opérateur Mobile Money</label><select id="payProvider" required><option value="">Choisir l'opérateur</option><option value="MTN">MTN</option><option value="AIRTEL">Airtel</option><option value="ORANGE">Orange</option><option value="MPESA">M-Pesa</option><option value="AFRICEL">Africell</option></select></div>
+   <div><label for="payWallet">Numéro Mobile Money</label><input id="payWallet" type="tel" inputmode="tel" placeholder="+242..." required></div>
+   <div class="payactions"><button class="button" type="submit">Continuer vers le paiement</button><button class="text-button" type="button" id="cancelPayment">Annuler</button></div>
+  </form>
+  <div id="paymentMessage" class="notice" role="status">Les paiements réels ne sont pas encore activés. Le mode actuel dépend de la configuration sécurisée du serveur.</div>
+  <h3 class="section">Historique des paiements</h3><div id="paymentHistory" class="muted small">Chargement de l'historique…</div>
+ </section>
  <h2 class="section" id="tools">Outils de création</h2><div class="grid">
  <article class="card"><div class="icon">✦</div><h3>Texte vers vidéo</h3><p class="muted">Génération vidéo à partir d'une description.</p></article>
  <article class="card"><div class="icon">▧</div><h3>Image vers vidéo</h3><p class="muted">Donnez du mouvement à une image.</p></article>
@@ -59,11 +77,16 @@ h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badg
 <script>
 const $=id=>document.getElementById(id);
 function showAuth(mode){$("auth").classList.remove("hidden");$("app").classList.add("hidden");$("loginPanel").classList.toggle("hidden",mode==="register");$("registerPanel").classList.toggle("hidden",mode!=="register");$("authError").textContent="";}
-function showApp(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("welcome").textContent="Bienvenue, "+user.name+" — "+user.email;}
+function showApp(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("welcome").textContent="Bienvenue, "+user.name+" — "+user.email;loadPaymentHistory();}
 async function api(path,data,method="POST"){const r=await fetch(path,{method,headers:{"content-type":"application/json"},credentials:"same-origin",body:data?JSON.stringify(data):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||"Une erreur est survenue.");return j;}
 $("showRegister").onclick=()=>showAuth("register");$("showLogin").onclick=()=>showAuth("login");
 $("loginForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="";try{const j=await api("/api/auth/login",{email:$("loginEmail").value,password:$("loginPassword").value});showApp(j.user);}catch(err){$("authError").textContent=err.message;}};
 $("registerForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="";if($("regPassword").value!==$("regConfirm").value){$("authError").textContent="Les mots de passe ne correspondent pas.";return;}try{const j=await api("/api/auth/register",{name:$("regName").value,email:$("regEmail").value,password:$("regPassword").value});showApp(j.user);}catch(err){$("authError").textContent=err.message;}};
 $("logout").onclick=async()=>{try{await api("/api/auth/logout",{});showAuth("login");}catch(e){$("authError").textContent=e.message;}};
+document.querySelectorAll(".choose-plan").forEach(btn=>btn.onclick=()=>{$("payProduct").value=btn.dataset.product;$("paymentForm").classList.remove("hidden");$("paymentMessage").textContent="Vérifie le produit et ton numéro avant de continuer.";});
+$("cancelPayment").onclick=()=>{$("paymentForm").classList.add("hidden");};
+$("paymentForm").onsubmit=async e=>{e.preventDefault();$("paymentMessage").textContent="Envoi de la demande…";const submit=e.submitter;submit.disabled=true;try{const j=await api("/api/payments/create",{product:$("payProduct").value,provider:$("payProvider").value,walletID:$("payWallet").value});$("paymentMessage").textContent=j.message+" Référence : "+j.reference;loadPaymentHistory();}catch(err){$("paymentMessage").textContent=err.message;}finally{submit.disabled=false;}};
+async function loadPaymentHistory(){try{const j=await api("/api/payments/history",null,"GET");if(!j.payments.length){$("paymentHistory").textContent="Aucun paiement enregistré.";return;}const table=document.createElement("table");table.className="history";const head=document.createElement("tr");["Référence","Montant","Statut","Date"].forEach(t=>{const th=document.createElement("th");th.textContent=t;head.append(th);});table.append(head);j.payments.forEach(p=>{const tr=document.createElement("tr");[p.provider_reference,p.amount_xaf+" FCFA",p.status,p.created_at].forEach(v=>{const td=document.createElement("td");td.textContent=v??"—";tr.append(td);});table.append(tr);});$("paymentHistory").replaceChildren(table);}catch{$("paymentHistory").textContent="Connecte-toi pour consulter tes paiements.";}}
+
 (async()=>{try{const j=await api("/api/auth/me",null,"GET");showApp(j.user);}catch{showAuth("login");}fetch("/api/health").then(r=>r.json()).then(s=>$("health").textContent="API Worker disponible · D1 "+(s.databaseConfigured?"configurée":"à configurer")+" · Gemini "+(s.geminiSecretConfigured?"secret présent":"secret absent"));})();
 </script></body></html>
