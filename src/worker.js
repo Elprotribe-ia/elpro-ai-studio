@@ -55,33 +55,42 @@ export default {
 
     if (url.pathname === "/api/auth/register" && request.method === "POST") {
       if (!sameOrigin(request)) return json({error:"Origin refusée"},403);
-      let body;
-      try { body = await request.json(); } catch { return json({error:"Requête invalide"},400); }
-      const name = String(body.name||"").trim().slice(0,80);
-      const email = String(body.email||"").trim().toLowerCase();
-      const password = String(body.password||"");
-      if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
-        return json({error:"Vérifie ton nom et ton adresse e-mail."},400);
-      if (password.length < 8 || password.length > 128)
-        return json({error:"Le mot de passe doit contenir entre 8 et 128 caractères."},400);
-      const existing = await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
-      if (existing) return json({error:"Impossible de créer ce compte avec ces informations. Vérifie l'adresse e-mail."},409);
-      const id = crypto.randomUUID();
-      const salt = randomHex(16);
-      const hash = await passwordHash(password,salt);
-      const token = randomHex(32);
-      const expires = new Date(Date.now()+7*24*60*60*1000).toISOString();
+      let stage = "request";
       try {
+        let body;
+        try { body = await request.json(); } catch { return json({error:"Requête invalide"},400); }
+        const name = String(body.name||"").trim().slice(0,80);
+        const email = String(body.email||"").trim().toLowerCase();
+        const password = String(body.password||"");
+        if (name.length < 2 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254)
+          return json({error:"Vérifie ton nom et ton adresse e-mail."},400);
+        if (password.length < 8 || password.length > 128)
+          return json({error:"Le mot de passe doit contenir entre 8 et 128 caractères."},400);
+
+        stage = "database_lookup";
+        const existing = await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
+        if (existing) return json({error:"Cette adresse e-mail possède déjà un compte. Essaie de te connecter."},409);
+
+        stage = "password_hash";
+        const id = crypto.randomUUID();
+        const salt = randomHex(16);
+        const hash = await passwordHash(password,salt);
+        const token = randomHex(32);
+        const tokenHash = await digest(token);
+        const expires = new Date(Date.now()+7*24*60*60*1000).toISOString();
+
+        stage = "database_insert";
         await env.DB.batch([
           env.DB.prepare("INSERT INTO users (id,email,display_name,password_hash,password_salt) VALUES (?,?,?,?,?)").bind(id,email,name,hash,salt),
           env.DB.prepare("INSERT INTO subscriptions (id,user_id,plan_id,status,starts_at,renewal_mode) VALUES (?,?,?,'active',?,'manual')").bind(crypto.randomUUID(),id,"free",new Date().toISOString()),
           env.DB.prepare("INSERT INTO credit_ledger (id,user_id,amount,reason) VALUES (?,?,?,'Bienvenue - offre Free')").bind(crypto.randomUUID(),id,10),
-          env.DB.prepare("INSERT INTO sessions (id,user_id,token_hash,expires_at) VALUES (?,?,?,?)").bind(crypto.randomUUID(),id,await digest(token),expires)
+          env.DB.prepare("INSERT INTO sessions (id,user_id,token_hash,expires_at) VALUES (?,?,?,?)").bind(crypto.randomUUID(),id,tokenHash,expires)
         ]);
+        return json({ok:true,user:{id,email,name,role:"user"}},201,{"Set-Cookie":cookie(token,604800)});
       } catch (e) {
-        return json({error:"Création du compte impossible. Vérifie que la migration D1 a été appliquée."},503);
+        console.error("ELPRO_REGISTER_FAILURE", {stage, name:e?.name || "Error", message:String(e?.message || e).slice(0,300)});
+        return json({error:"Inscription temporairement indisponible. Code: REGISTER_"+stage.toUpperCase()},503);
       }
-      return json({ok:true,user:{id,email,name,role:"user"}},201,{"Set-Cookie":cookie(token,604800)});
     }
 
     if (url.pathname === "/api/auth/login" && request.method === "POST") {
