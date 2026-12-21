@@ -14,3 +14,10 @@ database_id = "d891aa4d-650d-4e50-9ad0-a0f3905f0b94"
 [vars]
 APP_NAME = "ELPRO AI STUDIO"
 APP_ENV = "production"
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+invocation_logs = true
