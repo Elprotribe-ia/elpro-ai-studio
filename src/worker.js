@@ -91,7 +91,7 @@ export default {
       const email = String(body.email||"").trim().toLowerCase();
       const password = String(body.password||"");
       const user = await env.DB.prepare("SELECT id,email,display_name,password_hash,password_salt,role,status FROM users WHERE email=?").bind(email).first();
-      if (!user || user.status !== "active" || !(await passwordHash(password,user.password_salt)).localeCompare(user.password_hash) === 0)
+      if (!user || user.status !== "active" || (await passwordHash(password,user.password_salt)) !== user.password_hash)
         return json({error:"E-mail ou mot de passe incorrect."},401);
       const token = randomHex(32);
       const expires = new Date(Date.now()+7*24*60*60*1000).toISOString();
