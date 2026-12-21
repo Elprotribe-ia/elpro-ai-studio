@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "ELPRO AI STUDIO",
+  "short_name": "ELPRO AI",
+  "description": "Imaginez. Créez. Donnez vie.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080b14",
+  "theme_color": "#080b14",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
