@@ -35,9 +35,9 @@ h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badg
   <div id="registerPanel" class="hidden"><h1>Créer un compte</h1><p class="muted">Inscrivez-vous pour commencer à créer.</p>
    <form id="registerForm"><label for="regName">Nom complet</label><input id="regName" autocomplete="name" maxlength="80" required>
    <label for="regEmail">Adresse e-mail</label><input id="regEmail" type="email" autocomplete="email" required>
-   <label for="regPassword">Mot de passe</label><input id="regPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
-   <label for="regConfirm">Confirmer le mot de passe</label><input id="regConfirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
-   <p class="small">Utilisez au moins 12 caractères. Votre compte reçoit l'offre Free avec 10 crédits de bienvenue.</p>
+   <label for="regPassword">Mot de passe</label><input id="regPassword" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+   <label for="regConfirm">Confirmer le mot de passe</label><input id="regConfirm" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+   <p class="small">Utilisez au moins 8 caractères. Votre compte reçoit l'offre Free avec 10 crédits de bienvenue.</p>
    <button class="button" type="submit">Créer mon compte</button></form>
    <div class="auth-switch">Déjà inscrit ? <button class="text-button" id="showLogin">Se connecter</button></div>
   </div><div id="authError" class="error" role="alert"></div>
