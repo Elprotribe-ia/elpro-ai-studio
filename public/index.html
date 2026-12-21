@@ -1,62 +1,69 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080b14">
-  <meta name="description" content="ELPRO AI STUDIO — Imaginez. Créez. Donnez vie.">
-  <title>ELPRO AI STUDIO</title>
-  <style>
-    :root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#263247;--blue:#278bff;--gold:#d9b66d;--muted:#94a3b8}
-    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#10284a 0,transparent 34%),var(--bg);color:#f8fafc;font:15px Inter,system-ui,Arial}
-    .layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.side{padding:28px 18px;border-right:1px solid var(--line);background:#090e19}
-    .brand{font-weight:900;letter-spacing:1.5px;font-size:18px}.brand span{color:var(--blue)}.tag{color:var(--gold);font-size:11px;margin:7px 0 34px}
-    nav a{display:block;color:#aebbd0;text-decoration:none;padding:12px 14px;border-radius:10px;margin:5px 0}nav a.active,nav a:hover{background:#142844;color:white}
-    main{padding:34px;max-width:1400px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:20px}
-    h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badge{border:1px solid #31527b;background:#10233d;color:#9ccaff;padding:8px 12px;border-radius:30px;font-size:12px}
-    .hero{margin:30px 0;padding:30px;border:1px solid #24436b;border-radius:20px;background:linear-gradient(115deg,#102541,#111827 68%);display:flex;justify-content:space-between;gap:24px;align-items:center}
-    .hero h2{font-size:26px;margin:0 0 10px}.button{display:inline-block;background:var(--blue);color:white;text-decoration:none;border:0;border-radius:10px;padding:12px 18px;font-weight:700}
-    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{padding:22px;border:1px solid var(--line);background:linear-gradient(145deg,#121c2d,#0d1422);border-radius:16px;min-height:150px}
-    .card h3{margin:10px 0}.icon{font-size:24px}.section{margin:28px 0 14px}.status{font-size:12px;color:#f4d58d}
-    @media(max-width:800px){.layout{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto}nav a{white-space:nowrap}main{padding:22px}.grid{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}}
-  </style>
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b14">
+<meta name="description" content="ELPRO AI STUDIO — Imaginez. Créez. Donnez vie."><title>ELPRO AI STUDIO</title>
+<style>
+:root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#263247;--blue:#278bff;--gold:#d9b66d;--muted:#94a3b8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#10284a 0,transparent 34%),var(--bg);color:#f8fafc;font:15px Inter,system-ui,Arial}
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.side{padding:28px 18px;border-right:1px solid var(--line);background:#090e19}
+.brand{font-weight:900;letter-spacing:1.5px;font-size:18px}.brand span{color:var(--blue)}.tag{color:var(--gold);font-size:11px;margin:7px 0 34px}
+nav a{display:block;color:#aebbd0;text-decoration:none;padding:12px 14px;border-radius:10px;margin:5px 0}nav a.active,nav a:hover{background:#142844;color:white}
+main{padding:34px;max-width:1400px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:20px}
+h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badge{border:1px solid #31527b;background:#10233d;color:#9ccaff;padding:8px 12px;border-radius:30px;font-size:12px}
+.hero{margin:30px 0;padding:30px;border:1px solid #24436b;border-radius:20px;background:linear-gradient(115deg,#102541,#111827 68%);display:flex;justify-content:space-between;gap:24px;align-items:center}
+.hero h2{font-size:26px;margin:0 0 10px}.button{display:inline-block;background:var(--blue);color:white;text-decoration:none;border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{padding:22px;border:1px solid var(--line);background:linear-gradient(145deg,#121c2d,#0d1422);border-radius:16px;min-height:150px}
+.card h3{margin:10px 0}.icon{font-size:24px}.section{margin:28px 0 14px}.status{font-size:12px;color:#f4d58d}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}.auth-card{width:min(440px,100%);padding:30px;border:1px solid var(--line);border-radius:20px;background:#101827;box-shadow:0 25px 80px #0008}
+.auth-card h1{font-size:27px}.auth-card label{display:block;margin:16px 0 7px;color:#cbd5e1}.auth-card input{width:100%;padding:13px;border-radius:10px;border:1px solid #334155;background:#080f1d;color:white;font:inherit}
+.auth-card .button{width:100%;margin-top:20px}.auth-switch{text-align:center;margin-top:18px;color:var(--muted)}.text-button{background:none;border:0;color:#70b5ff;cursor:pointer;font:inherit}
+.error{color:#ff9c9c;min-height:20px;margin-top:12px}.small{font-size:12px;color:var(--muted);line-height:1.5}
+.hidden{display:none!important}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto}nav a{white-space:nowrap}main{padding:22px}.grid{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}}
+</style></head>
 <body>
-<div class="layout">
-  <aside class="side">
-    <div class="brand">ELPRO <span>AI</span> STUDIO</div>
-    <div class="tag">IMAGINEZ. CRÉEZ. DONNEZ VIE.</div>
-    <nav>
-      <a class="active" href="/">Tableau de bord</a>
-      <a href="#create">Créer une vidéo</a>
-      <a href="#projects">Mes créations</a>
-      <a href="#library">Bibliothèque</a>
-      <a href="#characters">Personnages IA</a>
-      <a href="#voices">Voix IA</a>
-      <a href="#settings">Paramètres</a>
-    </nav>
-  </aside>
-  <main>
-    <div class="top"><div><h1>Votre studio de création IA</h1><div class="muted">Transformez vos idées en contenus visuels.</div></div><span class="badge">ESPACE DE TRAVAIL</span></div>
-    <section class="hero" id="create"><div><h2>Que souhaitez-vous créer aujourd'hui ?</h2><p class="muted">Préparez vos vidéos, publicités et contenus créatifs depuis un seul espace.</p><span class="status">Moteurs IA en cours de configuration</span></div><a class="button" href="#tools">Explorer les outils</a></section>
-    <h2 class="section" id="tools">Outils de création</h2>
-    <div class="grid">
-      <article class="card"><div class="icon">✦</div><h3>Texte vers vidéo</h3><p class="muted">Génération vidéo à partir d'une description.</p></article>
-      <article class="card"><div class="icon">▧</div><h3>Image vers vidéo</h3><p class="muted">Donnez du mouvement à une image.</p></article>
-      <article class="card"><div class="icon">◈</div><h3>Publicité IA</h3><p class="muted">Préparez un concept publicitaire.</p></article>
-    </div>
-    <h2 class="section" id="projects">Espace de travail</h2>
-    <div class="grid">
-      <article class="card"><h3>Mes créations</h3><p class="muted">Vos projets apparaîtront ici après activation des comptes.</p></article>
-      <article class="card" id="library"><h3>Bibliothèque</h3><p class="muted">Stockage média à connecter avec Cloudflare R2.</p></article>
-      <article class="card" id="settings"><h3>État des services</h3><p class="muted" id="health">Vérification des services…</p></article>
-    </div>
-  </main>
-</div>
+<section id="auth" class="auth-wrap">
+ <div class="auth-card">
+  <div class="brand">ELPRO <span>AI</span> STUDIO</div><div class="tag">IMAGINEZ. CRÉEZ. DONNEZ VIE.</div>
+  <div id="loginPanel"><h1>Connexion</h1><p class="muted">Accédez à votre espace de création.</p>
+   <form id="loginForm"><label for="loginEmail">Adresse e-mail</label><input id="loginEmail" type="email" autocomplete="email" required>
+   <label for="loginPassword">Mot de passe</label><input id="loginPassword" type="password" autocomplete="current-password" required>
+   <button class="button" type="submit">Se connecter</button></form>
+   <div class="auth-switch">Pas encore de compte ? <button class="text-button" id="showRegister">Créer un compte</button></div>
+  </div>
+  <div id="registerPanel" class="hidden"><h1>Créer un compte</h1><p class="muted">Inscrivez-vous pour commencer à créer.</p>
+   <form id="registerForm"><label for="regName">Nom complet</label><input id="regName" autocomplete="name" maxlength="80" required>
+   <label for="regEmail">Adresse e-mail</label><input id="regEmail" type="email" autocomplete="email" required>
+   <label for="regPassword">Mot de passe</label><input id="regPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+   <label for="regConfirm">Confirmer le mot de passe</label><input id="regConfirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+   <p class="small">Utilisez au moins 12 caractères. Votre compte reçoit l'offre Free avec 10 crédits de bienvenue.</p>
+   <button class="button" type="submit">Créer mon compte</button></form>
+   <div class="auth-switch">Déjà inscrit ? <button class="text-button" id="showLogin">Se connecter</button></div>
+  </div><div id="authError" class="error" role="alert"></div>
+ </div>
+</section>
+<div id="app" class="layout hidden">
+ <aside class="side"><div class="brand">ELPRO <span>AI</span> STUDIO</div><div class="tag">IMAGINEZ. CRÉEZ. DONNEZ VIE.</div>
+ <nav><a class="active" href="/">Tableau de bord</a><a href="#create">Créer une vidéo</a><a href="#projects">Mes créations</a><a href="#library">Bibliothèque</a><a href="#characters">Personnages IA</a><a href="#voices">Voix IA</a><a href="#settings">Paramètres</a></nav></aside>
+ <main><div class="top"><div><h1>Votre studio de création IA</h1><div class="muted" id="welcome"></div></div><div><span class="badge">OFFRE FREE</span> <button id="logout" class="text-button">Déconnexion</button></div></div>
+ <section class="hero" id="create"><div><h2>Que souhaitez-vous créer aujourd'hui ?</h2><p class="muted">Préparez vos vidéos, publicités et contenus créatifs depuis un seul espace.</p><span class="status">Moteurs IA en cours de configuration</span></div><a class="button" href="#tools">Explorer les outils</a></section>
+ <h2 class="section" id="tools">Outils de création</h2><div class="grid">
+ <article class="card"><div class="icon">✦</div><h3>Texte vers vidéo</h3><p class="muted">Génération vidéo à partir d'une description.</p></article>
+ <article class="card"><div class="icon">▧</div><h3>Image vers vidéo</h3><p class="muted">Donnez du mouvement à une image.</p></article>
+ <article class="card"><div class="icon">◈</div><h3>Publicité IA</h3><p class="muted">Préparez un concept publicitaire.</p></article></div>
+ <h2 class="section" id="projects">Espace de travail</h2><div class="grid">
+ <article class="card"><h3>Mes créations</h3><p class="muted">Vos projets apparaîtront ici.</p></article>
+ <article class="card" id="library"><h3>Bibliothèque</h3><p class="muted">Stockage média à connecter avec Cloudflare R2.</p></article>
+ <article class="card" id="settings"><h3>État des services</h3><p class="muted" id="health">Vérification des services…</p></article></div></main></div>
 <script>
-fetch('/api/health').then(r=>r.json()).then(s=>{
- const el=document.getElementById('health');
- el.textContent=s.ok?'API Worker disponible · D1 '+(s.databaseConfigured?'configurée':'à configurer')+' · Gemini '+(s.geminiSecretConfigured?'secret présent':'secret absent'):'API indisponible';
-}).catch(()=>document.getElementById('health').textContent='API non joignable');
-</script>
-</body></html>
+const $=id=>document.getElementById(id);
+function showAuth(mode){$("auth").classList.remove("hidden");$("app").classList.add("hidden");$("loginPanel").classList.toggle("hidden",mode==="register");$("registerPanel").classList.toggle("hidden",mode!=="register");$("authError").textContent="";}
+function showApp(user){$("auth").classList.add("hidden");$("app").classList.remove("hidden");$("welcome").textContent="Bienvenue, "+user.name+" — "+user.email;}
+async function api(path,data,method="POST"){const r=await fetch(path,{method,headers:{"content-type":"application/json"},credentials:"same-origin",body:data?JSON.stringify(data):undefined});const j=await r.json();if(!r.ok)throw new Error(j.error||"Une erreur est survenue.");return j;}
+$("showRegister").onclick=()=>showAuth("register");$("showLogin").onclick=()=>showAuth("login");
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="";try{const j=await api("/api/auth/login",{email:$("loginEmail").value,password:$("loginPassword").value});showApp(j.user);}catch(err){$("authError").textContent=err.message;}};
+$("registerForm").onsubmit=async e=>{e.preventDefault();$("authError").textContent="";if($("regPassword").value!==$("regConfirm").value){$("authError").textContent="Les mots de passe ne correspondent pas.";return;}try{const j=await api("/api/auth/register",{name:$("regName").value,email:$("regEmail").value,password:$("regPassword").value});showApp(j.user);}catch(err){$("authError").textContent=err.message;}};
+$("logout").onclick=async()=>{try{await api("/api/auth/logout",{});showAuth("login");}catch(e){$("authError").textContent=e.message;}};
+(async()=>{try{const j=await api("/api/auth/me",null,"GET");showApp(j.user);}catch{showAuth("login");}fetch("/api/health").then(r=>r.json()).then(s=>$("health").textContent="API Worker disponible · D1 "+(s.databaseConfigured?"configurée":"à configurer")+" · Gemini "+(s.geminiSecretConfigured?"secret présent":"secret absent"));})();
+</script></body></html>
