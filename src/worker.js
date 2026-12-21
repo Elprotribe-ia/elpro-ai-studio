@@ -111,6 +111,86 @@ export default {
       return user ? json({ok:true,user:{id:user.id,email:user.email,name:user.display_name,role:user.role}}) : json({ok:false,user:null},401);
     }
 
+
+    // MaishaPay C2B: initiate a request only. A 202 response is NOT proof of payment.
+    if (url.pathname === "/api/payments/create" && request.method === "POST") {
+      if (!sameOrigin(request)) return json({error:"Origin refusée"},403);
+      const user = await currentUser(request,env);
+      if (!user) return json({error:"Connexion requise."},401);
+      let body;
+      try { body = await request.json(); } catch { return json({error:"Requête invalide."},400); }
+      const catalog = {
+        pro: { amount: 5000, label: "ELPRO AI STUDIO Pro" },
+        premium: { amount: 12000, label: "ELPRO AI STUDIO Premium" },
+        video: { amount: 500, label: "Génération vidéo à l'unité" }
+      };
+      const item = catalog[String(body.product || "")];
+      const walletID = String(body.walletID || "").replace(/[\\s-]/g,"");
+      const providers = ["MPESA","ORANGE","AIRTEL","AFRICEL","MTN"];
+      const provider = String(body.provider || "").toUpperCase();
+      if (!item) return json({error:"Offre inconnue."},400);
+      if (!/^\\+?[0-9]{9,15}$/.test(walletID) || !providers.includes(provider))
+        return json({error:"Numéro ou opérateur Mobile Money invalide."},400);
+
+      const mode = String(env.MAISHA_PAY_MODE || "sandbox").toLowerCase();
+      const live = mode === "live";
+      const publicKey = live ? env.MAISHAPAY_LIVE_PUBLIC_KEY : env.MAISHAPAY_SANDBOX_PUBLIC_KEY;
+      const secretKey = live ? env.MAISHAPAY_LIVE_SECRET_KEY : env.MAISHAPAY_SANDBOX_SECRET_KEY;
+      const expectedPublicPrefix = live ? "MP-LIVEPK-" : "MP-SBPK-";
+      const expectedSecretPrefix = live ? "MP-LIVESK-" : "MP-SBSK-";
+      if (!publicKey || !secretKey) return json({error:"Les clés MaishaPay de cet environnement ne sont pas configurées."},503);
+      if (!publicKey.startsWith(expectedPublicPrefix) || !secretKey.startsWith(expectedSecretPrefix))
+        return json({error:"Format des clés MaishaPay incohérent. Vérifie les clés dans le tableau de bord marchand avant tout paiement."},503);
+
+      const reference = "ELPRO-" + randomHex(12).toUpperCase();
+      const paymentId = crypto.randomUUID();
+      await env.DB.prepare(
+        "INSERT INTO payments (id,user_id,provider,provider_reference,amount_xaf,status) VALUES (?,?,?,?,?,'pending')"
+      ).bind(paymentId,user.id,"maishapay",reference,item.amount).run();
+
+      let response;
+      try {
+        response = await fetch("https://marchand.maishapay.online/api/payment/rest/vers1.0/merchant", {
+          method:"POST",
+          headers:{"content-type":"application/json","accept":"application/json"},
+          body:JSON.stringify({
+            gatewayMode: live ? 1 : 0,
+            publicApiKey: publicKey,
+            secretApiKey: secretKey,
+            transactionReference: reference,
+            amount: item.amount,
+            currency:"XAF",
+            customerFullName:user.display_name,
+            customerEmailAddress:user.email,
+            chanel:"MOBILEMONEY",
+            provider,
+            walletID
+          })
+        });
+      } catch {
+        return json({ok:false,reference,status:"pending",message:"Impossible de joindre MaishaPay. Le paiement n'est pas confirmé."},502);
+      }
+      let result = {};
+      try { result = await response.json(); } catch {}
+      const data = result?.original?.data || result?.data || result;
+      const accepted = response.ok && String(data?.statusCode || "") === "202";
+      if (!accepted) {
+        await env.DB.prepare("UPDATE payments SET status='failed' WHERE id=? AND status='pending'").bind(paymentId).run();
+        return json({ok:false,reference,status:"failed",message:"MaishaPay n'a pas accepté la demande de paiement."},502);
+      }
+      // Deliberately do not activate subscriptions or grant credits here.
+      return json({ok:true,reference,status:"pending",message:"Demande envoyée. Confirme-la sur ton téléphone. Les crédits seront attribués après vérification du paiement."},202);
+    }
+
+    if (url.pathname === "/api/payments/history" && request.method === "GET") {
+      const user = await currentUser(request,env);
+      if (!user) return json({error:"Connexion requise."},401);
+      const rows = await env.DB.prepare(
+        "SELECT provider_reference,amount_xaf,status,created_at,confirmed_at FROM payments WHERE user_id=? ORDER BY created_at DESC LIMIT 30"
+      ).bind(user.id).all();
+      return json({ok:true,payments:rows.results || []});
+    }
+
     if (url.pathname.startsWith("/api/")) return json({error:"API route not implemented yet"},501);
     if (env.ASSETS) return env.ASSETS.fetch(request);
     return new Response("ELPRO AI STUDIO assets are not configured.",{status:503});
