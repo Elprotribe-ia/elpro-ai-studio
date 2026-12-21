@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080b14">
+  <meta name="description" content="ELPRO AI STUDIO — Imaginez. Créez. Donnez vie.">
+  <title>ELPRO AI STUDIO</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#263247;--blue:#278bff;--gold:#d9b66d;--muted:#94a3b8}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#10284a 0,transparent 34%),var(--bg);color:#f8fafc;font:15px Inter,system-ui,Arial}
+    .layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.side{padding:28px 18px;border-right:1px solid var(--line);background:#090e19}
+    .brand{font-weight:900;letter-spacing:1.5px;font-size:18px}.brand span{color:var(--blue)}.tag{color:var(--gold);font-size:11px;margin:7px 0 34px}
+    nav a{display:block;color:#aebbd0;text-decoration:none;padding:12px 14px;border-radius:10px;margin:5px 0}nav a.active,nav a:hover{background:#142844;color:white}
+    main{padding:34px;max-width:1400px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:20px}
+    h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badge{border:1px solid #31527b;background:#10233d;color:#9ccaff;padding:8px 12px;border-radius:30px;font-size:12px}
+    .hero{margin:30px 0;padding:30px;border:1px solid #24436b;border-radius:20px;background:linear-gradient(115deg,#102541,#111827 68%);display:flex;justify-content:space-between;gap:24px;align-items:center}
+    .hero h2{font-size:26px;margin:0 0 10px}.button{display:inline-block;background:var(--blue);color:white;text-decoration:none;border:0;border-radius:10px;padding:12px 18px;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{padding:22px;border:1px solid var(--line);background:linear-gradient(145deg,#121c2d,#0d1422);border-radius:16px;min-height:150px}
+    .card h3{margin:10px 0}.icon{font-size:24px}.section{margin:28px 0 14px}.status{font-size:12px;color:#f4d58d}
+    @media(max-width:800px){.layout{grid-template-columns:1fr}.side{border-right:0;border-bottom:1px solid var(--line)}nav{display:flex;overflow:auto}nav a{white-space:nowrap}main{padding:22px}.grid{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">ELPRO <span>AI</span> STUDIO</div>
+    <div class="tag">IMAGINEZ. CRÉEZ. DONNEZ VIE.</div>
+    <nav>
+      <a class="active" href="/">Tableau de bord</a>
+      <a href="#create">Créer une vidéo</a>
+      <a href="#projects">Mes créations</a>
+      <a href="#library">Bibliothèque</a>
+      <a href="#characters">Personnages IA</a>
+      <a href="#voices">Voix IA</a>
+      <a href="#settings">Paramètres</a>
+    </nav>
+  </aside>
+  <main>
+    <div class="top"><div><h1>Votre studio de création IA</h1><div class="muted">Transformez vos idées en contenus visuels.</div></div><span class="badge">ESPACE DE TRAVAIL</span></div>
+    <section class="hero" id="create"><div><h2>Que souhaitez-vous créer aujourd'hui ?</h2><p class="muted">Préparez vos vidéos, publicités et contenus créatifs depuis un seul espace.</p><span class="status">Moteurs IA en cours de configuration</span></div><a class="button" href="#tools">Explorer les outils</a></section>
+    <h2 class="section" id="tools">Outils de création</h2>
+    <div class="grid">
+      <article class="card"><div class="icon">✦</div><h3>Texte vers vidéo</h3><p class="muted">Génération vidéo à partir d'une description.</p></article>
+      <article class="card"><div class="icon">▧</div><h3>Image vers vidéo</h3><p class="muted">Donnez du mouvement à une image.</p></article>
+      <article class="card"><div class="icon">◈</div><h3>Publicité IA</h3><p class="muted">Préparez un concept publicitaire.</p></article>
+    </div>
+    <h2 class="section" id="projects">Espace de travail</h2>
+    <div class="grid">
+      <article class="card"><h3>Mes créations</h3><p class="muted">Vos projets apparaîtront ici après activation des comptes.</p></article>
+      <article class="card" id="library"><h3>Bibliothèque</h3><p class="muted">Stockage média à connecter avec Cloudflare R2.</p></article>
+      <article class="card" id="settings"><h3>État des services</h3><p class="muted" id="health">Vérification des services…</p></article>
+    </div>
+  </main>
+</div>
+<script>
+fetch('/api/health').then(r=>r.json()).then(s=>{
+ const el=document.getElementById('health');
+ el.textContent=s.ok?'API Worker disponible · D1 '+(s.databaseConfigured?'configurée':'à configurer')+' · Gemini '+(s.geminiSecretConfigured?'secret présent':'secret absent'):'API indisponible';
+}).catch(()=>document.getElementById('health').textContent='API non joignable');
+</script>
+</body></html>
