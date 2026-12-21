@@ -1,0 +1,16 @@
+name = "elpro-ai-studio"
+main = "src/worker.js"
+compatibility_date = "2026-12-21"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "elpro-ai-studio-db"
+database_id = "d891aa4d-650d-4e50-9ad0-a0f3905f0b94"
+
+[vars]
+APP_NAME = "ELPRO AI STUDIO"
+APP_ENV = "production"
