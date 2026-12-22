@@ -169,7 +169,7 @@ export default {
             secretApiKey: secretKey,
             transactionReference: reference,
             amount: item.amount,
-            currency:"FCFA",
+            currency:"XAF",
             customerFullName:user.display_name,
             customerEmailAddress:user.email,
             chanel:"MOBILEMONEY",
