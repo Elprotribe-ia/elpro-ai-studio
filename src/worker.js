@@ -62,7 +62,7 @@ export default {
         const name = String(body.name||"").trim().slice(0,80);
         const email = String(body.email||"").trim().toLowerCase();
         const password = String(body.password||"");
-        if (name.length < 2 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254)
+        if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
           return json({error:"Vérifie ton nom et ton adresse e-mail."},400);
         if (password.length < 8 || password.length > 128)
           return json({error:"Le mot de passe doit contenir entre 8 et 128 caractères."},400);
