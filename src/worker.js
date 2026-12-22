@@ -210,6 +210,62 @@ export default {
       return json({ok:true,payments:rows.results || []});
     }
 
+    // OpenMontage connectivity check: verifies the Render API and service token.
+    // A 503 from the protected probe is expected until durable jobs are configured.
+    if (url.pathname === "/api/openmontage/connection" && request.method === "GET") {
+      if (!sameOrigin(request)) return json({error:"Origin refusée"},403);
+      const user = await currentUser(request,env);
+      if (!user) return json({error:"Connexion requise."},401);
+      const baseUrl = String(env.OPENMONTAGE_API_URL || "").trim().replace(/\\/+$/, "");
+      const serviceToken = env.ELPRO_SERVICE_TOKEN;
+      if (!baseUrl || !serviceToken) {
+        return json({ok:false,apiConfigured:Boolean(baseUrl),tokenConfigured:Boolean(serviceToken),message:"Configuration OpenMontage incomplète dans Cloudflare."},503);
+      }
+      if (!baseUrl.startsWith("https://")) {
+        return json({ok:false,message:"OPENMONTAGE_API_URL doit utiliser HTTPS."},503);
+      }
+      try {
+        const healthResponse = await fetch(baseUrl + "/health", {
+          headers: {"accept":"application/json"},
+          signal: AbortSignal.timeout(12000)
+        });
+        let health = {};
+        try { health = await healthResponse.json(); } catch {}
+        if (!healthResponse.ok || health?.service !== "elpro-openmontage-integration") {
+          return json({ok:false,apiReachable:false,authentication:"not_checked",message:"L'API Render répond, mais son identité ou son état de santé est inattendu."},502);
+        }
+
+        const authResponse = await fetch(baseUrl + "/v1/jobs/connection-check", {
+          headers: {"accept":"application/json","authorization":"Bearer " + serviceToken},
+          signal: AbortSignal.timeout(12000)
+        });
+        let authBody = {};
+        try { authBody = await authResponse.json(); } catch {}
+        const detail = String(authBody?.detail || "");
+        const tokenAccepted = authResponse.status === 503 &&
+          detail.includes("durable job store is not configured");
+        if (authResponse.status === 401) {
+          return json({ok:false,apiReachable:true,authentication:"rejected",message:"L'API Render est joignable, mais le secret ne correspond pas. Vérifie les deux valeurs sans les partager."},502);
+        }
+        if (!tokenAccepted) {
+          return json({ok:false,apiReachable:true,authentication:"inconclusive",httpStatus:authResponse.status,message:"L'API répond, mais le contrôle d'authentification n'a pas renvoyé la réponse attendue."},502);
+        }
+        return json({
+          ok:true,
+          apiReachable:true,
+          authentication:"valid",
+          queue:health.queue || "unknown",
+          runner:health.runner || "unknown",
+          mediaStorage:health.media_storage || "unknown",
+          videoGeneration:health.video_generation || "unknown",
+          message:"Connexion Cloudflare–Render validée. La génération vidéo reste désactivée tant que la file et le runner OpenMontage ne sont pas configurés."
+        });
+      } catch (error) {
+        const timedOut = error?.name === "TimeoutError" || error?.name === "AbortError";
+        return json({ok:false,apiReachable:false,message:timedOut?"Délai dépassé lors du contact avec Render. Le service gratuit peut être en veille.":"Impossible de joindre l'API Render."},502);
+      }
+    }
+
     if (url.pathname.startsWith("/api/")) return json({error:"API route not implemented yet"},501);
     if (env.ASSETS) return env.ASSETS.fetch(request);
     return new Response("ELPRO AI STUDIO assets are not configured.",{status:503});
