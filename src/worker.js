@@ -71,11 +71,15 @@ export default {
         const existing = await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
         if (existing) return json({error:"Cette adresse e-mail possède déjà un compte. Essaie de te connecter."},409);
 
-        stage = "password_hash";
+        stage = "password_hash_id";
         const id = crypto.randomUUID();
+        stage = "password_hash_salt";
         const salt = randomHex(16);
+        stage = "password_hash_derive";
         const hash = await passwordHash(password,salt);
+        stage = "password_hash_session_token";
         const token = randomHex(32);
+        stage = "password_hash_session_digest";
         const tokenHash = await digest(token);
         const expires = new Date(Date.now()+7*24*60*60*1000).toISOString();
 
