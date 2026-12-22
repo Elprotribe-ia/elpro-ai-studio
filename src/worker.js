@@ -125,6 +125,52 @@ export default {
       return user ? json({ok:true,user:{id:user.id,email:user.email,name:user.display_name,role:user.role}}) : json({ok:false,user:null},401);
     }
 
+    // Video job intake: persist an authenticated request only. No queue dispatch or credit debit yet.
+    if (url.pathname === "/api/video/jobs" && request.method === "POST") {
+      if (!sameOrigin(request)) return json({error:"Origin refusée"},403);
+      const user = await currentUser(request,env);
+      if (!user) return json({error:"Connexion requise."},401);
+      let body;
+      try { body = await request.json(); } catch { return json({error:"Requête invalide."},400); }
+      const requestId = String(body.requestId || "").trim();
+      const pipeline = String(body.pipeline || "").trim();
+      const prompt = String(body.prompt || "").trim();
+      const aspectRatio = String(body.aspectRatio || "").trim();
+      const inputAssetRef = body.inputAssetRef == null ? null : String(body.inputAssetRef).trim().slice(0,500);
+      const allowedPipelines = ["text-to-video","image-to-video","ai-ad"];
+      const allowedRatios = ["16:9","9:16","1:1"];
+      if (!/^[A-Za-z0-9_-]{8,100}$/.test(requestId)) return json({error:"requestId invalide (8 à 100 caractères)."},400);
+      if (!allowedPipelines.includes(pipeline)) return json({error:"Pipeline non pris en charge."},400);
+      if (prompt.length < 3 || prompt.length > 4000) return json({error:"Le prompt doit contenir entre 3 et 4000 caractères."},400);
+      if (!allowedRatios.includes(aspectRatio)) return json({error:"Format vidéo non pris en charge."},400);
+      if (pipeline === "image-to-video" && !inputAssetRef) return json({error:"Une référence d'image est requise pour ce mode."},400);
+      try {
+        const existing = await env.DB.prepare(
+          "SELECT id,status,created_at FROM video_jobs WHERE user_id=? AND request_id=?"
+        ).bind(user.id,requestId).first();
+        if (existing) return json({ok:true,duplicate:true,job:existing,message:"Cette demande existe déjà. Aucune nouvelle tâche n'a été créée."});
+        const id = crypto.randomUUID();
+        await env.DB.prepare(
+          "INSERT INTO video_jobs (id,user_id,request_id,pipeline,prompt,aspect_ratio,input_asset_ref,status) VALUES (?,?,?,?,?,?,?,'pending')"
+        ).bind(id,user.id,requestId,pipeline,prompt,aspectRatio,inputAssetRef).run();
+        return json({ok:true,stored:true,job:{id,requestId,pipeline,aspectRatio,status:"pending"},generation:"disabled",creditsDebited:0,message:"Demande enregistrée. Aucune vidéo n'est lancée tant que la file, le runner et le stockage ne sont pas configurés."},201);
+      } catch (error) {
+        console.error("ELPRO_VIDEO_JOB_STORE_FAILURE",{name:error?.name||"Error",message:String(error?.message||error).slice(0,240)});
+        return json({error:"Impossible d'enregistrer la demande vidéo."},503);
+      }
+    }
+
+    if (url.pathname === "/api/video/jobs" && request.method === "GET") {
+      const user = await currentUser(request,env);
+      if (!user) return json({error:"Connexion requise."},401);
+      const rows = await env.DB.prepare(
+        "SELECT id,request_id,pipeline,aspect_ratio,status,output_key,error_code,created_at,updated_at FROM video_jobs WHERE user_id=? ORDER BY created_at DESC LIMIT 50"
+      ).bind(user.id).all();
+      return json({ok:true,jobs:rows.results||[],generation:"disabled"});
+    }
+
+    if (url.pathname === "/api/video/jobs") return json({error:"Method not allowed"},405);
+
     // MaishaPay C2B: initiate a request only. A 202 response is NOT proof of payment.
     if (url.pathname === "/api/payments/create" && request.method === "POST") {
       if (!sameOrigin(request)) return json({error:"Origin refusée"},403);
