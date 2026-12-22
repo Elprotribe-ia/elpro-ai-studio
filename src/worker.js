@@ -181,15 +181,21 @@ export default {
       } catch {
         return json({ok:false,reference,status:"pending",message:"Impossible de joindre MaishaPay. Le paiement n'est pas confirmé."},502);
       }
+      let rawResponse = "";
+      try { rawResponse = await response.text(); } catch {}
       let result = {};
-      try { result = await response.json(); } catch {}
+      try { result = rawResponse ? JSON.parse(rawResponse) : {}; } catch {}
       const data = result?.original?.data || result?.data || result;
       const accepted = response.ok && String(data?.statusCode || "") === "202";
       if (!accepted) {
         await env.DB.prepare("UPDATE payments SET status='failed' WHERE id=? AND status='pending'").bind(paymentId).run();
-        const providerMessage = String(data?.statusDescription || data?.message || result?.message || result?.exception?.message || "Aucun détail fourni par MaishaPay.").slice(0,240);
-        console.error("ELPRO_MAISHA_PAYMENT_REJECTED", {httpStatus:response.status, providerStatus:data?.statusCode || null, message:providerMessage, responseKeys:Object.keys(result || {})});
-        return json({ok:false,reference,status:"failed",message:"MaishaPay HTTP "+response.status+" — "+providerMessage,providerStatus:data?.statusCode || null},502);
+        const providerMessage = String(data?.statusDescription || data?.message || result?.message || result?.exception?.message || "Réponse vide ou non JSON du serveur MaishaPay.").slice(0,240);
+        const rayId = response.headers.get("cf-ray") || null;
+        console.error("ELPRO_MAISHA_PAYMENT_REJECTED", {httpStatus:response.status, providerStatus:data?.statusCode || null, message:providerMessage, contentType:response.headers.get("content-type"), cfRay:rayId, responsePreview:rawResponse.slice(0,500), responseKeys:Object.keys(result || {})});
+        const detail = response.status === 520
+          ? "Le serveur MaishaPay a renvoyé une erreur 520 (réponse invalide ou vide côté serveur/proxy). Réessaie plus tard; si cela persiste, transmets le Ray ID au support MaishaPay."
+          : providerMessage;
+        return json({ok:false,reference,status:"failed",message:"MaishaPay HTTP "+response.status+" — "+detail,providerStatus:data?.statusCode || null,cfRay:rayId},502);
       }
       // Deliberately do not activate subscriptions or grant credits here.
       return json({ok:true,reference,status:"pending",message:"Demande envoyée. Confirme-la sur ton téléphone. Les crédits seront attribués après vérification du paiement."},202);
