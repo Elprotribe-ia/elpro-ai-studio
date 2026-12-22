@@ -169,8 +169,9 @@ export default {
             secretApiKey: secretKey,
             transactionReference: reference,
             amount: item.amount,
-            currency:"XAF",
+            currency:"FCFA",
             customerFullName:user.display_name,
+            customerPhoneNumber:walletID,
             customerEmailAddress:user.email,
             chanel:"MOBILEMONEY",
             provider,
@@ -186,8 +187,9 @@ export default {
       const accepted = response.ok && String(data?.statusCode || "") === "202";
       if (!accepted) {
         await env.DB.prepare("UPDATE payments SET status='failed' WHERE id=? AND status='pending'").bind(paymentId).run();
-        const providerMessage = String(data?.statusDescription || data?.message || result?.message || "MaishaPay a refusé la demande.").slice(0,240);
-        return json({ok:false,reference,status:"failed",message:providerMessage},502);
+        const providerMessage = String(data?.statusDescription || data?.message || result?.message || result?.exception?.message || "Aucun détail fourni par MaishaPay.").slice(0,240);
+        console.error("ELPRO_MAISHA_PAYMENT_REJECTED", {httpStatus:response.status, providerStatus:data?.statusCode || null, message:providerMessage, responseKeys:Object.keys(result || {})});
+        return json({ok:false,reference,status:"failed",message:"MaishaPay HTTP "+response.status+" — "+providerMessage,providerStatus:data?.statusCode || null},502);
       }
       // Deliberately do not activate subscriptions or grant credits here.
       return json({ok:true,reference,status:"pending",message:"Demande envoyée. Confirme-la sur ton téléphone. Les crédits seront attribués après vérification du paiement."},202);
