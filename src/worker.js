@@ -139,7 +139,7 @@ export default {
       };
       const item = catalog[String(body.product || "")];
       const walletID = String(body.walletID || "").replace(/[\s-]/g,"");
-      const providers = ["MPESA","ORANGE","AITEL","AIRTEL","AFRICEL","MTN"];
+      const providers = ["MPESA","ORANGE","AIRTEL","AFRICEL","MTN"];
       const provider = String(body.provider || "").toUpperCase();
       if (!item) return json({error:"Offre inconnue."},400);
       if (!/^\+?[0-9]{9,15}$/.test(walletID) || !providers.includes(provider))
@@ -169,7 +169,7 @@ export default {
             secretApiKey: secretKey,
             transactionReference: reference,
             amount: item.amount,
-            currency:"XAF",
+            currency:"FCFA",
             customerFullName:user.display_name,
             customerEmailAddress:user.email,
             chanel:"MOBILEMONEY",
