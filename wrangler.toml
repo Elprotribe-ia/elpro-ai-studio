@@ -11,6 +11,10 @@ binding = "DB"
 database_name = "elpro-ai-studio-db"
 database_id = "d891aa4d-650d-4e50-9ad0-a0f3905f0b94"
 
+[[queues.producers]]
+binding = "VIDEO_JOBS"
+queue = "elpro-video-jobs"
+
 [vars]
 APP_NAME = "ELPRO AI STUDIO"
 APP_ENV = "production"
