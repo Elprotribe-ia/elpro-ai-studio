@@ -8,6 +8,7 @@ const cookie = (value, maxAge) =>
   `elpro_session=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 const clearCookie = "elpro_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
 
+const PASSWORD_ITERATIONS = 100000;
 const hex = bytes => [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2,"0")).join("");
 const randomHex = n => {
   const bytes = new Uint8Array(n);
@@ -20,7 +21,7 @@ async function digest(value) {
 async function passwordHash(password, saltHex) {
   const salt = Uint8Array.from(saltHex.match(/.{2}/g), x => parseInt(x,16));
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:310000,hash:"SHA-256"},key,256);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:PASSWORD_ITERATIONS,hash:"SHA-256"},key,256);
   return hex(bits);
 }
 function getCookie(request, name) {
@@ -124,7 +125,6 @@ export default {
       return user ? json({ok:true,user:{id:user.id,email:user.email,name:user.display_name,role:user.role}}) : json({ok:false,user:null},401);
     }
 
-
     // MaishaPay C2B: initiate a request only. A 202 response is NOT proof of payment.
     if (url.pathname === "/api/payments/create" && request.method === "POST") {
       if (!sameOrigin(request)) return json({error:"Origin refusée"},403);
@@ -138,11 +138,11 @@ export default {
         video: { amount: 500, label: "Génération vidéo à l'unité" }
       };
       const item = catalog[String(body.product || "")];
-      const walletID = String(body.walletID || "").replace(/[\\s-]/g,"");
+      const walletID = String(body.walletID || "").replace(/[\s-]/g,"");
       const providers = ["MPESA","ORANGE","AITEL","AIRTEL","AFRICEL","MTN"];
       const provider = String(body.provider || "").toUpperCase();
       if (!item) return json({error:"Offre inconnue."},400);
-      if (!/^\\+?[0-9]{9,15}$/.test(walletID) || !providers.includes(provider))
+      if (!/^\+?[0-9]{9,15}$/.test(walletID) || !providers.includes(provider))
         return json({error:"Numéro ou opérateur Mobile Money invalide."},400);
 
       // This deployment is deliberately locked to Sandbox. Live payments are not enabled.
