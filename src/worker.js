@@ -216,7 +216,7 @@ export default {
       if (!sameOrigin(request)) return json({error:"Origin refusée"},403);
       const user = await currentUser(request,env);
       if (!user) return json({error:"Connexion requise."},401);
-      const baseUrl = String(env.OPENMONTAGE_API_URL || "").trim().replace(/\\/+$/, "");
+      const baseUrl = String(env.OPENMONTAGE_API_URL || "").trim().replace(/\/+$/, "");
       const serviceToken = env.ELPRO_SERVICE_TOKEN;
       if (!baseUrl || !serviceToken) {
         return json({ok:false,apiConfigured:Boolean(baseUrl),tokenConfigured:Boolean(serviceToken),message:"Configuration OpenMontage incomplète dans Cloudflare."},503);
