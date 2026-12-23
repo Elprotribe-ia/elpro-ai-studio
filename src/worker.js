@@ -1,3 +1,5 @@
+import { handleAssistantRequest } from "./assistant.js";
+
 const json = (data, status = 200, extraHeaders = {}) =>
   new Response(JSON.stringify(data), {
     status,
@@ -123,6 +125,13 @@ export default {
     if (url.pathname === "/api/auth/me" && request.method === "GET") {
       const user = await currentUser(request,env);
       return user ? json({ok:true,user:{id:user.id,email:user.email,name:user.display_name,role:user.role}}) : json({ok:false,user:null},401);
+    }
+
+    if (url.pathname.startsWith("/api/assistant/")) {
+      if (!env.DB) return json({error:"D1 database binding DB is missing"},503);
+      const user = await currentUser(request,env);
+      if (!user) return json({error:"Connexion requise."},401);
+      return handleAssistantRequest(request,env,user,url.pathname);
     }
 
     // Video job intake: persist an authenticated request only. No queue dispatch or credit debit yet.
