@@ -16,7 +16,7 @@ binding = "VIDEO_JOBS"
 queue = "elpro-video-jobs"
 
 [vars]
-APP_NAME = "ELPRO AI STUDIO"
+APP_NAME = "ELPRO TRIBE"
 APP_ENV = "production"
 GEMINI_MODEL = "gemini-2.5-flash"
 OPENMONTAGE_API_URL = "https://elpro-ai-api.onrender.com"
