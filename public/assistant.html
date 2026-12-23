@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d18"><title>ELPRO AI ASSISTANT</title>
+<style>
+:root{color-scheme:dark;--bg:#080d18;--panel:#101a2a;--line:#26364c;--muted:#9aabc1;--blue:#278bff;--gold:#e8c77d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#142846 0,transparent 34%),var(--bg);color:#eef4ff;font:15px Inter,system-ui,Segoe UI,sans-serif}
+header{height:68px;padding:0 24px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#09111eee;position:sticky;top:0;z-index:3}
+.brand{font-weight:900;letter-spacing:1px}.brand span{color:var(--blue)}header a{color:#a9cfff;text-decoration:none}
+main{max-width:1500px;margin:auto;padding:24px}.intro{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:20px}.intro h1{margin:0;font-size:clamp(24px,3vw,34px)}.muted{color:var(--muted)}.mode{border:1px solid #315b86;color:#a9d2ff;border-radius:99px;padding:8px 12px;font-size:12px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,.85fr);gap:18px;min-height:calc(100vh - 170px)}
+.panel{background:linear-gradient(145deg,#111d30,#0c1422);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;min-height:520px}
+.panel-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-head h2{font-size:16px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:4px}
+.chatlog{padding:18px;overflow:auto;flex:1;display:flex;flex-direction:column;gap:12px}.bubble{max-width:92%;padding:13px 15px;border:1px solid var(--line);border-radius:13px;white-space:pre-wrap;line-height:1.55}.assistant{align-self:flex-start;background:#121f32}.user{align-self:flex-end;background:#12335a;border-color:#285a8d}.agent-tags{font-size:11px;color:#9bcaff;margin-bottom:7px}
+.chat-form{padding:14px;border-top:1px solid var(--line);display:flex;gap:10px}.chat-form textarea{resize:vertical;min-height:54px;max-height:140px;flex:1}.field{background:#080f1b;color:#fff;border:1px solid #35475f;border-radius:10px;padding:12px;font:inherit}.btn{background:linear-gradient(100deg,#278bff,#1763c5);border:0;border-radius:10px;color:white;font-weight:800;padding:0 18px;cursor:pointer}.btn:disabled{opacity:.5;cursor:wait}
+.terminal{background:#060a11;color:#d5e3f5;font:13px ui-monospace,SFMono-Regular,Consolas,monospace;padding:16px;overflow:auto;flex:1;white-space:pre-wrap}.term-line{margin:0 0 9px}.prompt{color:#79b8ff}.term-error{color:#ff9b9b}.term-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.term-form input{flex:1;min-width:0;font:13px ui-monospace,monospace}
+.notice{padding:10px 14px;color:#d7c18e;font-size:12px;border-top:1px solid var(--line);line-height:1.5}
+@media(max-width:900px){.workspace{grid-template-columns:1fr}.panel{min-height:460px}.intro{align-items:flex-start;flex-direction:column}main{padding:14px}header{padding:0 14px}}
+</style></head>
+<body>
+<header><div class="brand">ELPRO <span>AI</span> ASSISTANT</div><a href="/">← Retour à ELPRO AI STUDIO</a></header>
+<main>
+<div class="intro"><div><h1>Votre espace de travail IA</h1><div class="muted">Un assistant central, des spécialistes mobilisés automatiquement et un terminal intégré.</div></div><span class="mode">GESTION DES AGENTS : AUTOMATIQUE · ALL</span></div>
+<div class="workspace">
+<section class="panel"><div class="panel-head"><div><h2>Assistant multi-agents</h2><div class="sub" id="agentStatus">Chargement des spécialistes…</div></div><span class="mode">IA</span></div>
+<div class="chatlog" id="chatlog"><div class="bubble assistant">Bonjour. Je suis ELPRO AI ASSISTANT. Décris ton objectif : je sélectionnerai automatiquement les spécialistes adaptés.</div></div>
+<form class="chat-form" id="chatForm"><textarea class="field" id="message" placeholder="Décris ce que tu veux réaliser…" required maxlength="8000"></textarea><button class="btn" id="sendBtn" type="submit">Envoyer</button></form>
+<div class="notice">Les réponses IA peuvent consommer le quota de ton fournisseur Gemini. Chaque envoi déclenche une requête uniquement après ton clic.</div></section>
+<section class="panel"><div class="panel-head"><div><h2>Terminal intégré</h2><div class="sub">Espace de fichiers privé · /workspace</div></div><span class="mode">WORKSPACE</span></div>
+<div class="terminal" id="terminal"><p class="term-line">ELPRO Workspace Terminal v1.0</p><p class="term-line">Environnement isolé de fichiers. Tape <span class="prompt">help</span> pour les commandes disponibles.</p><p class="term-line prompt">elpro@workspace:~$</p></div>
+<form class="term-form" id="termForm"><input class="field" id="command" placeholder="help, pwd, ls, mkdir, touch, cat…" autocomplete="off" required><button class="btn" id="runBtn" type="submit">Exécuter</button></form>
+<div class="notice">Ce terminal manipule uniquement les fichiers de ton espace ELPRO. Il ne lance pas de commandes système ni de scripts arbitraires. L'exécution complète (builds et outils système) nécessitera un runner isolé distinct.</div></section>
+</div></main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,body,method="POST"){const r=await fetch(path,{method,credentials:"same-origin",headers:{"content-type":"application/json"},body:body?JSON.stringify(body):undefined});const j=await r.json().catch(()=>({error:"Réponse serveur invalide."}));if(!r.ok)throw new Error(j.error||"Erreur "+r.status);return j;}
+function bubble(text,kind="assistant",tags=[]){const node=document.createElement("div");node.className="bubble "+kind;if(tags.length){const t=document.createElement("div");t.className="agent-tags";t.textContent="Spécialistes : "+tags.join(" · ");node.append(t);}const body=document.createElement("div");body.textContent=text;node.append(body);$("chatlog").append(node);$("chatlog").scrollTop=$("chatlog").scrollHeight;}
+function terminalLine(text,error=false){const p=document.createElement("p");p.className="term-line"+(error?" term-error":"");p.textContent=text;$("terminal").append(p);$("terminal").scrollTop=$("terminal").scrollHeight;}
+$("chatForm").onsubmit=async e=>{e.preventDefault();const message=$("message").value.trim();if(!message)return;bubble(message,"user");$("message").value="";$("sendBtn").disabled=true;$("sendBtn").textContent="Réflexion…";try{const j=await api("/api/assistant/chat",{message});bubble(j.answer,"assistant",j.agents.map(a=>a.name));}catch(err){bubble(err.message,"assistant");}finally{$("sendBtn").disabled=false;$("sendBtn").textContent="Envoyer";}};
+$("termForm").onsubmit=async e=>{e.preventDefault();const command=$("command").value.trim();if(!command)return;terminalLine("elpro@workspace:~$ "+command);$("command").value="";$("runBtn").disabled=true;try{const j=await api("/api/assistant/terminal",{command});terminalLine(j.output||"OK");}catch(err){terminalLine(err.message,true);}finally{$("runBtn").disabled=false;}};
+(async()=>{try{const me=await api("/api/auth/me",null,"GET");const a=await api("/api/assistant/agents",null,"GET");$("agentStatus").textContent=a.agents.length+" spécialistes disponibles · sélection automatique";}catch{$("agentStatus").textContent="Connexion requise — redirection…";setTimeout(()=>location.href="/",900);}})();
+</script></body></html>
