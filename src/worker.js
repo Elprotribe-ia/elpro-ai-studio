@@ -129,6 +129,7 @@ export default {
 
     if (url.pathname.startsWith("/api/assistant/")) {
       if (!env.DB) return json({error:"D1 database binding DB is missing"},503);
+      if (request.method !== "GET" && !sameOrigin(request)) return json({error:"Origin refusée"},403);
       const user = await currentUser(request,env);
       if (!user) return json({error:"Connexion requise."},401);
       return handleAssistantRequest(request,env,user,url.pathname);
