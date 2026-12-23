@@ -1,18 +1,18 @@
 {
   "id": "/",
-  "name": "ELPRO AI STUDIO",
-  "short_name": "ELPRO AI",
-  "description": "Imaginez. Créez. Donnez vie.",
+  "name": "ELPRO TRIBE",
+  "short_name": "ELPRO TRIBE",
+  "description": "Votre assistant intelligent pour imaginer, créer, développer et innover.",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#080b14",
-  "theme_color": "#080b14",
+  "background_color": "#071225",
+  "theme_color": "#071225",
   "icons": [
     {
       "src": "/icons/icon.svg",
-      "sizes": "192x192 512x512",
+      "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }
