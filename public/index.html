@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b14">
-<meta name="description" content="ELPRO AI STUDIO — Imaginez. Créez. Donnez vie."><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon.svg" type="image/svg+xml"><title>ELPRO AI STUDIO</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071225">
+<meta name="description" content="ELPRO TRIBE — Imaginez. Créez. Donnez vie."><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/icon.svg" type="image/svg+xml"><title>ELPRO TRIBE</title>
 <style>
-:root{color-scheme:dark;--bg:#080b14;--panel:#111827;--line:#263247;--blue:#278bff;--gold:#d9b66d;--muted:#94a3b8}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#10284a 0,transparent 34%),var(--bg);color:#f8fafc;font:15px Inter,system-ui,Arial}
+:root{color-scheme:dark;--bg:#071225;--panel:#0d1b34;--line:#203e68;--blue:#20cfff;--gold:#e8c77d;--muted:#94a3b8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#182e68 0,transparent 38%),var(--bg);color:#f8fafc;font:15px Inter,system-ui,Arial}
 .layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}.side{padding:28px 18px;border-right:1px solid var(--line);background:#090e19}
-.brand{font-weight:900;letter-spacing:1.5px;font-size:18px}.brand span{color:var(--blue)}.tag{color:var(--gold);font-size:11px;margin:7px 0 34px}
+.brand{font-weight:900;letter-spacing:2px;font-size:20px;color:#f3f7ff}.brand:before{content:"";display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:9px;background:url("/icons/icon.svg") center/contain no-repeat;filter:drop-shadow(0 0 9px #278bff)}.tag{color:var(--gold);font-size:11px;margin:7px 0 34px}
 nav a{display:block;color:#aebbd0;text-decoration:none;padding:12px 14px;border-radius:10px;margin:5px 0}nav a.active,nav a:hover{background:#142844;color:white}
 main{padding:34px;max-width:1400px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:20px}
 h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badge{border:1px solid #31527b;background:#10233d;color:#9ccaff;padding:8px 12px;border-radius:30px;font-size:12px}
@@ -25,7 +25,7 @@ h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badg
 <body>
 <section id="auth" class="auth-wrap">
  <div class="auth-card">
-  <div class="install-row"><button id="installApp" class="install-button" type="button">⬇ INSTALLER L’APPLICATION</button></div><div class="brand">ELPRO <span>AI</span> STUDIO</div><div class="tag">IMAGINEZ. CRÉEZ. DONNEZ VIE.</div><p id="installHelp" class="install-help">Installe ELPRO AI STUDIO sur ton appareil.</p>
+  <div class="install-row"><button id="installApp" class="install-button" type="button">⬇ INSTALLER L’APPLICATION</button></div><div class="brand">ELPRO TRIBE</div><div class="tag">IMAGINEZ · CRÉEZ · DÉVELOPPEZ · INNOVEZ</div><p id="installHelp" class="install-help">Installe ELPRO TRIBE sur ton appareil.</p>
   <div id="loginPanel"><h1>Connexion</h1><p class="muted">Accédez à votre espace de création.</p>
    <form id="loginForm"><label for="loginEmail">Adresse e-mail</label><input id="loginEmail" type="email" autocomplete="email" required>
    <label for="loginPassword">Mot de passe</label><input id="loginPassword" type="password" autocomplete="current-password" required>
@@ -44,8 +44,8 @@ h1{font-size:clamp(26px,4vw,38px);margin:0 0 8px}.muted{color:var(--muted)}.badg
  </div>
 </section>
 <div id="app" class="layout hidden">
- <aside class="side"><div class="brand">ELPRO <span>AI</span> STUDIO</div><div class="tag">IMAGINEZ. CRÉEZ. DONNEZ VIE.</div>
- <nav><a class="active" href="/">Tableau de bord</a><a href="/assistant.html">ELPRO AI ASSISTANT</a><a href="#create">Créer une vidéo</a><a href="#projects">Mes créations</a><a href="#library">Bibliothèque</a><a href="#characters">Personnages IA</a><a href="#voices">Voix IA</a><a href="#settings">Paramètres</a></nav></aside>
+ <aside class="side"><div class="brand">ELPRO TRIBE</div><div class="tag">IMAGINEZ. CRÉEZ. DONNEZ VIE.</div>
+ <nav><a class="active" href="/">Tableau de bord</a><a href="/assistant.html">ELPRO TRIBE AI</a><a href="#create">Créer une vidéo</a><a href="#projects">Mes créations</a><a href="#library">Bibliothèque</a><a href="#characters">Personnages IA</a><a href="#voices">Voix IA</a><a href="#settings">Paramètres</a></nav></aside>
  <main><div class="top"><div><h1>Votre studio de création IA</h1><div class="muted" id="welcome"></div></div><div><span class="badge">OFFRE FREE</span> <button id="logout" class="text-button">Déconnexion</button></div></div>
  <section class="hero" id="create"><div><h2>Que souhaitez-vous créer aujourd'hui ?</h2><p class="muted">Préparez vos vidéos, publicités et contenus créatifs depuis un seul espace.</p><span class="status">Moteurs IA en cours de configuration</span></div><a class="button" href="#tools">Explorer les outils</a></section>
  <section class="paybox" id="billing">
@@ -87,12 +87,12 @@ installButton.addEventListener("click",async()=>{
   installHelp.textContent=choice.outcome==="accepted"?"Installation lancée.":"Installation annulée.";
   deferredInstallPrompt=null;
  }else if(window.matchMedia("(display-mode: standalone)").matches){
-  installHelp.textContent="ELPRO AI STUDIO est déjà installé.";
+  installHelp.textContent="ELPRO TRIBE est déjà installé.";
  }else{
   installHelp.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"Sur iPhone/iPad : ouvre Partager puis « Sur l’écran d’accueil ».":"Si le bouton ne lance rien, ouvre le menu du navigateur puis choisis « Installer l’application » ou « Ajouter à l’écran d’accueil ». ";
  }
 });
-window.addEventListener("appinstalled",()=>{installHelp.textContent="ELPRO AI STUDIO est installé.";installButton.hidden=true;});
+window.addEventListener("appinstalled",()=>{installHelp.textContent="ELPRO TRIBE est installé.";installButton.hidden=true;});
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{installHelp.textContent="Installation indisponible pour le moment."; }));}
 
 function showAuth(mode){$("auth").classList.remove("hidden");$("app").classList.add("hidden");$("loginPanel").classList.toggle("hidden",mode==="register");$("registerPanel").classList.toggle("hidden",mode!=="register");$("authError").textContent="";}
